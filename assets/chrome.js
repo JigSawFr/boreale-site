@@ -12,10 +12,13 @@
   const canvas = document.getElementById('sky');
   if (!canvas || !canvas.getContext) return;
   const ctx = canvas.getContext('2d');
-  // The curtains are drawn here at a quarter of the size, then laid on the
-  // sky blurred and scaled up in one go: blurring each strip would be slow.
+  // The curtains are drawn here at a quarter of the size, softened a little on
+  // a second canvas of the same size, then scaled up onto the sky: blurring
+  // each strip, or the full-size sky, would be slow.
   const glow = document.createElement('canvas');
   const gtx = glow.getContext('2d');
+  const soft = document.createElement('canvas');
+  const stx = soft.getContext('2d');
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
   const curtains = [
     { rgb: [0, 255, 204], y: 0.34, amp: 0.08, freq: 1.2, speed: 0.00012, height: 0.42, alpha: 0.34 },
@@ -25,13 +28,18 @@
   let w = 0, h = 0, stars = [];
 
   function size() {
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    // One canvas pixel per CSS pixel, whatever the screen: on a phone, filling
+    // a sky of 2 or 3 times as many pixels took 100 ms and more a frame
+    // (Lighthouse's total blocking time); the curtains are soft, and only the
+    // stars lose a little sharpness.
+    const ratio = 1;
     w = canvas.clientWidth; h = canvas.clientHeight;
     canvas.width = Math.max(1, Math.round(w * ratio));
     canvas.height = Math.max(1, Math.round(h * ratio));
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     glow.width = Math.max(1, Math.round(w / 4));
     glow.height = Math.max(1, Math.round(h / 4));
+    soft.width = glow.width; soft.height = glow.height;
     let seed = 7; // the same stars at each load
     const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     stars = Array.from({ length: Math.round((w * h) / 2600) }, () => ({
@@ -64,9 +72,10 @@
 
     ctx.fillStyle = '#0b1424';
     ctx.fillRect(0, 0, w, h);
-    ctx.filter = 'blur(8px)'; // where the browser can; scaling up softens it anyway
-    ctx.drawImage(glow, 0, 0, w, h);
-    ctx.filter = 'none';
+    stx.clearRect(0, 0, gw, gh);
+    stx.filter = 'blur(0.8px)'; // where the browser can; scaling up softens it anyway
+    stx.drawImage(glow, 0, 0);
+    ctx.drawImage(soft, 0, 0, w, h);
     for (const s of stars) {
       ctx.fillStyle = `rgba(232, 238, 247, ${s.a})`;
       ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 2 * Math.PI); ctx.fill();
