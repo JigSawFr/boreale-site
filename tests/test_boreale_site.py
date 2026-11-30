@@ -2,6 +2,7 @@
 
     python3 -m unittest discover -s tests
 """
+import re
 import json
 import os
 import sys
@@ -146,6 +147,14 @@ class Text(unittest.TestCase):
         html = boreale.Site.languages("de", boreale.common_catalogs()["de"], "../", "explore/")
         self.assertEqual(html.count("<li>"), 15)
         self.assertIn('href="../de/explore/" data-lang="de" lang="de" hreflang="de" aria-current="true"', html)
+
+    def test_language_button_name_has_the_visible_code(self):
+        # WCAG 2.5.3: a phone shows only the code, so the name must hold it.
+        for language, code in (("de", "DE"), ("fr", "FR"), ("zh-Hant", "ZH")):
+            html = boreale.Site.languages(language, boreale.common_catalogs()[language], "../", "")
+            name = re.search(r'class="lang-button"[^>]*aria-label="([^"]*)"', html).group(1)
+            self.assertTrue(name.endswith(f" · {code}"), name)
+            self.assertIn(f'<span class="lang-code">{code}</span>', html)
 
     def test_common_catalogs(self):
         with tempfile.TemporaryDirectory() as d:

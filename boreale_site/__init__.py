@@ -436,10 +436,13 @@ class Site:
             f'{" aria-current=\"true\"" if c == language else ""}>{flag(c)}{html.escape(n)}</a></li>'
             for c, d, n, hl in LANGUAGES)
         label = catalog["language"]
+        code = language.split("-")[0].upper()
+        # The code is what a phone shows of the language: it belongs in the
+        # accessible name (WCAG 2.5.3, Label in Name), after the full name.
         return (f'<div class="settings">\n'
-                f'      <button class="lang-button" type="button" popovertarget="languages" aria-label="{label} · {html.escape(name)}">'
+                f'      <button class="lang-button" type="button" popovertarget="languages" aria-label="{label} · {html.escape(name)} · {code}">'
                 f'{flag(language)}<span class="lang-name">{html.escape(name)}</span>'
-                f'<span class="lang-code">{language.split("-")[0].upper()}</span>{CHEVRON}</button>\n'
+                f'<span class="lang-code">{code}</span>{CHEVRON}</button>\n'
                 f'      <ul id="languages" class="langs" popover aria-label="{label}">\n{options}\n      </ul>\n    </div>')
 
 
