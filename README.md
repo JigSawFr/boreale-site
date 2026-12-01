@@ -116,6 +116,15 @@ an address that does not resolve, a certificate that does not hold. A server tha
 out. It reaches the network, so it is not part of `check_site.py`: the reusable workflow `links.yml` runs it, and a
 site calls that weekly (`on: schedule`, `workflow_dispatch`) with its `build` script; a failed run is the report.
 
+### The sites as served
+
+`tools/check_live.py` watches the sites of `sites.json` as they answer now (a site added there is watched with no change
+to the script): the certificate (the handshake holds, and it stays valid for 14 days more, `--cert-days`), the home page
+and the pages of the same site it links to (200, the Content-Security-Policy with its `connect-src`, the no-referrer
+rule; the simulators, built apart, are left out) and the links out of those pages, followed as `check_links.py` does.
+`--only KEY` and `--skip KEY` narrow it. This repository's own workflow `watch.yml` runs it every day
+(`on: schedule`, `workflow_dispatch`); a failed run is the report. Standard library only.
+
 ### llms.txt
 
 `site.llms(title, summary, descriptions, links=())` writes the site's

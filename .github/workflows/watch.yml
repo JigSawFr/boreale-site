@@ -1,0 +1,24 @@
+name: watch
+
+# Boréale's sites as served now (tools/check_live.py): the certificate of each site of sites.json, the policy of its pages
+# and the links out of them. It reaches the network, so it runs on a schedule, not on a pull request. A failed run is the
+# report: GitHub says so to the repository's owner. A site added to sites.json is watched from the next run.
+on:
+  schedule: [{ cron: "41 5 * * *" }]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The sites
+        run: python3 tools/check_live.py
