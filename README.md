@@ -157,6 +157,30 @@ many pages chooses fewer:
 
 `PLAYWRIGHT_CHROMIUM=<path>` points at a browser of its own.
 
+## The screenshots
+
+`tools/capture_shots.py <out-dir>` takes the screenshots of the home pages
+from the web simulators of PlayGuard and PlayShelf as they are published
+(`guard.boreale.dev/simulator/`, `shelf.boreale.dev/simulator/`): the app's
+canvas, in English and the dark theme, its first tab chosen, the focus without
+its glow, no seasonal decoration and a frozen console time, so that two runs of
+the same build give the same picture. It writes `playguard.webp` and
+`playshelf.webp`, 960x540, the size the pages give their `<img>`. Playwright
+for Python with Chromium and Pillow are needed (`PLAYWRIGHT_CHROMIUM=<path>` for
+a browser of its own).
+
+| Option | What |
+|---|---|
+| `--only <shot>` | One shot (`playguard`, `playshelf`); both without it. |
+| `--version <shot>=1.4.0` | The version the badge shows (a release's, without a commit); the build's own without it. |
+| `--base <shot>=<url>` | Another simulator: a pull request's (`.../pr-<n>/simulator/`) or a local build. |
+| `--tab <shot>=console` | Another first tab than the shot's own (Today for PlayGuard, Catalogue for PlayShelf). |
+
+`.github/workflows/shots.yml` runs it (`workflow_call` for an app's release
+workflow, once the new simulator is published, `workflow_dispatch` by hand) and
+keeps the files as the artifact `shots`; the pages that show them take them
+from there.
+
 ## The page chrome (v4)
 
 An addition: a site that loads neither file builds as before. A site that does
