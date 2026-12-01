@@ -1,0 +1,85 @@
+name: shots
+
+# The sites' screenshots (tools/capture_shots.py), taken from the web simulators of PlayGuard and PlayShelf as they are
+# published: `playguard.webp` and `playshelf.webp`, 960x540, kept as the artifact `shots`. A release workflow of an app
+# calls it once the new simulator is up (`uses: JigSawFr/boreale-site/.github/workflows/shots.yml@<ref>`, with the
+# release in `playguard_version`/`playshelf_version`), and the files go into the pages that show them. It reaches the
+# network, so it never runs on a pull request.
+on:
+  workflow_call:
+    inputs:
+      only:
+        description: "playguard or playshelf: the one shot taken (both when empty)."
+        type: string
+        default: ""
+      playguard_version:
+        description: "The version PlayGuard's badge shows (1.4.0); the build's own, with its commit, when empty."
+        type: string
+        default: ""
+      playshelf_version:
+        description: "The version PlayShelf's badge shows; the build's own when empty."
+        type: string
+        default: ""
+    outputs:
+      artifact_id:
+        description: "The id of the artifact `shots`."
+        value: ${{ jobs.shots.outputs.artifact_id }}
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "playguard or playshelf: the one shot taken (both when empty)."
+        type: string
+        default: ""
+      playguard_version:
+        description: "The version PlayGuard's badge shows (1.4.0); the build's own when empty."
+        type: string
+        default: ""
+      playshelf_version:
+        description: "The version PlayShelf's badge shows; the build's own when empty."
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  # The same Playwright as the layout check (site.yml).
+  PLAYWRIGHT_VERSION: 1.65.2
+  PILLOW_VERSION: 12.0.0
+
+jobs:
+  shots:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Playwright and Pillow
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q "playwright==$PLAYWRIGHT_VERSION" "pillow==$PILLOW_VERSION"
+          sudo "$RUNNER_TEMP/venv/bin/python" -m playwright install-deps chromium
+          "$RUNNER_TEMP/venv/bin/python" -m playwright install --only-shell chromium
+      - name: The shots
+        env:
+          ONLY: ${{ inputs.only }}
+          PLAYGUARD_VERSION: ${{ inputs.playguard_version }}
+          PLAYSHELF_VERSION: ${{ inputs.playshelf_version }}
+        run: |
+          args=()
+          [ -z "$ONLY" ] || args+=(--only "$ONLY")
+          [ -z "$PLAYGUARD_VERSION" ] || args+=(--version "playguard=$PLAYGUARD_VERSION")
+          [ -z "$PLAYSHELF_VERSION" ] || args+=(--version "playshelf=$PLAYSHELF_VERSION")
+          "$RUNNER_TEMP/venv/bin/python" tools/capture_shots.py "$RUNNER_TEMP/shots" "${args[@]}"
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shots
+          path: ${{ runner.temp }}/shots/*.webp
+          if-no-files-found: error
+          retention-days: 30
