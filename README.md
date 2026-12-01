@@ -331,7 +331,7 @@ Atlas's `.cards .way` single-column rules (use `.stack`), a `minmax(...)` re-dec
 
 `.github/workflows/site.yml` is the part of a site's workflow that every site
 copied: the checkout with its submodules, the build, the checks, the layout
-check (Playwright 1.64.0 and axe-core 4.13.0, pinned here once, axe checked
+check (Playwright 1.65.2 and axe-core 4.13.0, pinned here once, axe checked
 against its hash) and the built folder kept as a Pages artifact. A site calls
 it from its own `site.yml`:
 
