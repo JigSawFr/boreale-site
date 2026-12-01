@@ -44,6 +44,7 @@ _spec.loader.exec_module(check_links)
 MAX_PAGES = 80  # the pages of one site that are read
 APART = ("/simulator/",)  # built apart (see check.pages(apart=)): not walked, as the build check does not
 MAX_BYTES = 2_000_000  # of one page
+RETRY_PAUSE = 5.0  # seconds before a link that answered 5xx is asked again
 
 
 class Page(HTMLParser):
@@ -180,6 +181,11 @@ def main(argv: list[str]) -> int:
             for link, holders in out.items():
                 links.setdefault(link, []).extend(holders)
         results = dict(zip(links, pool.map(lambda u: check_links.verdict(u, args.timeout), links)))
+    # A busy server (GitHub's 503 when four thousand addresses are asked) is not a dead link: the 5xx are asked again, one at
+    # a time, after a pause, and only those that stay are broken.
+    for url in [u for u, r in results.items() if r[0] == "broken" and r[1][:1] == "5"]:
+        time.sleep(RETRY_PAUSE)
+        results[url] = check_links.verdict(url, args.timeout)
     broken = {u: r for u, r in results.items() if r[0] == "broken"}
     for url, (_, seen) in broken.items():
         print(f"broken: {url} ({seen}), on {', '.join(links[url][:3])}" + (" …" if len(links[url]) > 3 else ""))
