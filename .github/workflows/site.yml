@@ -178,7 +178,7 @@ permissions:
 env:
   # Playwright, pinned, for the layout check: its Python package, and the
   # Chromium of that version.
-  PLAYWRIGHT_VERSION: 1.64.0
+  PLAYWRIGHT_VERSION: 1.65.2
   # axe-core, for the accessibility check: its npm package, checked against
   # the hash it had when pinned.
   AXE_VERSION: 4.13.0
