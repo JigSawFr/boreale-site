@@ -5,20 +5,20 @@
       {"key": "boreale", "name": "Boréale", "url": "https://boreale.dev/", "utm": "boreale"}
     ]},
     {"title": "sites_homebrew", "sites": [
-      {"key": "playguard", "name": "PlayGuard", "url": "https://guard.boreale.dev/", "utm": "guard"},
-      {"key": "playshelf", "name": "PlayShelf", "url": "https://shelf.boreale.dev/", "utm": "shelf", "soon": true}
+      {"key": "playguard", "name": "PlayGuard", "url": "https://guard.boreale.dev/", "utm": "guard", "repo": "JigSawFr/PlayGuard"},
+      {"key": "playshelf", "name": "PlayShelf", "url": "https://shelf.boreale.dev/", "utm": "shelf", "repo": "JigSawFr/PlayShelf", "status": "soon"}
     ]},
     {"title": "sites_integrations", "sites": [
-      {"key": "ha", "name": "Home Assistant", "url": "https://ha.boreale.dev/", "utm": "ha"}
+      {"key": "ha", "name": "Home Assistant", "url": "https://ha.boreale.dev/", "utm": "ha", "repo": "JigSawFr/boreale-ha", "status": "preview"}
     ]},
     {"title": "sites_libraries", "sites": [
-      {"key": "aurore", "name": "Aurore", "url": "https://aurore.boreale.dev/", "utm": "aurore"}
+      {"key": "aurore", "name": "Aurore", "url": "https://aurore.boreale.dev/", "utm": "aurore", "repo": "JigSawFr/Aurore"}
     ]},
     {"title": "sites_open", "sites": [
-      {"key": "atlas", "name": "Atlas", "url": "https://atlas.boreale.dev/", "utm": "atlas"},
-      {"key": "lantern", "name": "Lantern", "url": "https://lantern.boreale.dev/", "utm": "lantern"},
-      {"key": "sdk", "name": "Lantern SDK", "url": "https://sdk.lantern.boreale.dev/", "utm": "sdk", "soon": true},
-      {"key": "bridge", "name": "Lantern Bridge", "url": "https://bridge.lantern.boreale.dev/", "utm": "bridge", "soon": true}
+      {"key": "atlas", "name": "Atlas", "url": "https://atlas.boreale.dev/", "utm": "atlas", "repo": "JigSawFr/Atlas", "status": "preview"},
+      {"key": "lantern", "name": "Lantern", "url": "https://lantern.boreale.dev/", "utm": "lantern", "repo": "JigSawFr/lantern", "status": "draft"},
+      {"key": "sdk", "name": "Lantern SDK", "url": "https://sdk.lantern.boreale.dev/", "utm": "sdk", "repo": "JigSawFr/lantern-sdk", "status": "soon"},
+      {"key": "bridge", "name": "Lantern Bridge", "url": "https://bridge.lantern.boreale.dev/", "utm": "bridge", "repo": "JigSawFr/lantern-bridge", "status": "soon"}
     ]}
   ]
 }

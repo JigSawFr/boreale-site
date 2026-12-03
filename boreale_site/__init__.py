@@ -85,10 +85,13 @@ UMAMI_GATEWAY = "https://gateway.umami.is"
 
 # sites.json's schema (README.md): one it does not know reads as no list.
 SITES_SCHEMA = 1
-# boreale.dev's versions.json, the projects' latest releases for the menu of
-# Boréale's sites: {"schema": 1, "projects": {project: "X.Y.Z"}}.
-VERSIONS_URL = "https://boreale.dev/versions.json"
-VERSIONS_SCHEMA = 1
+# GitHub's releases of the repositories sites.json names (`repo`): what the
+# menu of Boréale's sites shows as each project's version, and what decides
+# "coming soon" (no published release that is not a pre-release).
+# A project's status in the menu: "soon" (no release published yet),
+# "preview" (early preview), "draft"; none when it is released.
+STATUSES = ("soon", "preview", "draft")
+RELEASES_URL = "https://api.github.com/repos/{repo}/releases?per_page=100"
 
 
 def folder(language: str) -> str:
@@ -194,8 +197,12 @@ def check_catalogs(own: Path, optional: dict = None) -> list:
 # ---- Boréale's sites (sites.json).
 
 def read_sites(path: Path = LIBRARY / "sites.json") -> list:
-    """sites.json's groups: [(title key or None, [{key, name, url, utm, soon}])].
-    A file of another schema (or none) reads as no group; unknown fields are
+    """sites.json's groups: [(title key or None, [{key, name, url, utm, repo,
+    status}])]. `repo` ("Owner/name") is where the site's releases are, none
+    for a site that has none. `status` is one of STATUSES, none for a project
+    that is released: a "preview" or "draft" is a label chosen for it, and
+    "soon" is the last known state of a project with a `repo`, kept only for
+    when its releases cannot be read (see `latest_versions`). A file of another schema (or none) reads as no group; unknown fields are
     left aside."""
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -205,34 +212,75 @@ def read_sites(path: Path = LIBRARY / "sites.json") -> list:
         return []
     groups = []
     for group in data.get("groups", []):
-        sites = [{"key": s["key"], "name": s["name"], "url": s["url"], "utm": s["utm"], "soon": bool(s.get("soon"))}
+        sites = [{"key": s["key"], "name": s["name"], "url": s["url"], "utm": s["utm"], "repo": s.get("repo"),
+                  "status": s.get("status") if s.get("status") in STATUSES else None}
                  for s in group.get("sites", [])]
         groups.append((group.get("title"), sites))
     return groups
 
 
-def read_versions(document) -> dict:
-    """The {project: version} of versions.json's `document`; a document of
-    another schema or shape reads as none, never an error."""
-    if not isinstance(document, dict) or document.get("schema") != VERSIONS_SCHEMA:
-        return {}
-    projects = document.get("projects")
-    if not isinstance(projects, dict):
-        return {}
-    return {k: v for k, v in projects.items() if isinstance(k, str) and isinstance(v, str)}
+class Releases(dict):
+    """{site key: version} of the sites that have a published release.
+    `unknown`: the keys whose releases could not be read, which say nothing
+    about whether they have one."""
+
+    def __init__(self, *args, unknown=()):
+        super().__init__(*args)
+        self.unknown = frozenset(unknown)
 
 
-def latest_versions(timeout: float = 10) -> dict:
-    """The projects' latest releases as boreale.dev publishes them, for the
-    menu of Boréale's sites; none offline (SITE_OFFLINE=1) or when they
-    cannot be read, and the menu shows no versions."""
-    if os.environ.get("SITE_OFFLINE") == "1":
-        return {}
+def read_releases(document) -> str:
+    """The latest version ("X.Y.Z", no leading v) of GitHub's releases
+    `document` (the API's list), none when none is published: a draft and a
+    pre-release are not one. A document of another shape reads as none."""
+    if not isinstance(document, list):
+        return None
+    for release in document:
+        if not isinstance(release, dict) or release.get("draft") or release.get("prerelease"):
+            continue
+        tag = release.get("tag_name")
+        if isinstance(tag, str) and tag.strip():
+            return tag.strip().removeprefix("v")
+    return None
+
+
+def fetch_releases(repo: str, timeout: float) -> str:
+    """The repository's latest release version, none when it has none (also a
+    repository that cannot be seen: no release is public); raises OSError or
+    ValueError when GitHub cannot be read."""
+    request = urllib.request.Request(RELEASES_URL.format(repo=repo), headers={
+        "Accept": "application/vnd.github+json", "User-Agent": "boreale-site-build",
+        **({"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}"} if os.environ.get("GITHUB_TOKEN") else {})})
     try:
-        with urllib.request.urlopen(VERSIONS_URL, timeout=timeout) as answer:
-            return read_versions(json.load(answer))
-    except (OSError, ValueError):
-        return {}
+        with urllib.request.urlopen(request, timeout=timeout) as answer:
+            return read_releases(json.load(answer))
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            return None
+        raise
+
+
+def latest_versions(timeout: float = 10, sites: list = None) -> Releases:
+    """The sites' latest releases, read from GitHub at build time, for the menu
+    of Boréale's sites: each site that has a `repo` in sites.json and a
+    published release is in it with its version. A site with a repo, no
+    release and no `status` of its own (a "preview" or a "draft" is chosen, not
+    deduced) is "coming soon". One that GitHub cannot be asked about, or all of
+    them offline (SITE_OFFLINE=1), are in `unknown`: the menu then keeps the
+    `status` sites.json says."""
+    groups = read_sites() if sites is None else sites
+    repos = {s["key"]: s["repo"] for _, group in groups for s in group if s["repo"]}
+    found, unknown = {}, set(repos)
+    if os.environ.get("SITE_OFFLINE") != "1":
+        for key, repo in repos.items():
+            try:
+                version = fetch_releases(repo, timeout)
+            except (OSError, ValueError):
+                continue
+            unknown.discard(key)
+            if version:
+                found[key] = version
+    return Releases(found, unknown=unknown)
 
 
 def ours(url: str) -> bool:
@@ -399,6 +447,7 @@ class Site:
         before its chevron, else the site's mark and name. A popover: the
         browser closes it on Esc or a click elsewhere."""
         latest = latest or {}
+        unknown = getattr(latest, "unknown", None)
         home = home if home is not None else f"{root}{folder(language)}"
         brand = brand if brand is not None else (
             f'<img src="{root}assets/marks/{self.key}.svg" alt="" width="34" height="34">{self.name}')
@@ -410,7 +459,13 @@ class Site:
                 key = s["key"]
                 here = key == self.key
                 href = home if here else s["url"] + folder(language)
-                soon = f'<em class="soon">{catalog["sites_soon"]}</em>' if s["soon"] else ""
+                # A status of sites.json's own is shown as it is; none and a repo: no release
+                # published (GitHub read, none found) is "coming soon"; releases not read (no
+                # `latest`, offline, GitHub down): the last known status stands.
+                status = s["status"]
+                if s["repo"] and unknown is not None and key not in unknown and status in (None, "soon"):
+                    status = None if key in latest else "soon"
+                soon = f'<em class="soon">{catalog[f"sites_{status}"]}</em>' if status else ""
                 version = f' <span class="sites-version">{html.escape(latest[key])}</span>' if key in latest else ""
                 current = ' aria-current="true"' if here else ""
                 items.append(f'<li><a href="{href}"{current}>'
