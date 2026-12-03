@@ -2,6 +2,8 @@
   "language": "言語",
   "sites_label": "Boréale のプロジェクト",
   "sites_soon": "近日公開",
+  "sites_preview": "早期プレビュー",
+  "sites_draft": "ドラフト",
   "sites_homebrew": "Switch の自作ソフト",
   "sites_integrations": "インテグレーション",
   "sites_libraries": "ライブラリ",

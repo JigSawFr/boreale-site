@@ -2,6 +2,8 @@
   "language": "Language",
   "sites_label": "Boréale's projects",
   "sites_soon": "Coming soon",
+  "sites_preview": "Early preview",
+  "sites_draft": "Draft",
   "sites_homebrew": "Switch homebrew",
   "sites_integrations": "Integrations",
   "sites_libraries": "Libraries",

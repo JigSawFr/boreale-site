@@ -98,7 +98,7 @@ class Sites(unittest.TestCase):
         groups = self.read(json.dumps({"schema": 1, "later": True, "groups": [{"title": None, "colour": "x", "sites": [
             {"key": "boreale", "name": "Boréale", "url": "https://boreale.dev/", "utm": "boreale", "new": 1}]}]}))
         self.assertEqual(groups, [(None, [{"key": "boreale", "name": "Boréale", "url": "https://boreale.dev/",
-                                           "utm": "boreale", "soon": False}])])
+                                           "utm": "boreale", "repo": None, "status": None}])])
 
     def test_switcher(self):
         catalog = boreale.common_catalogs()["fr"]
@@ -118,19 +118,57 @@ class Sites(unittest.TestCase):
         self.assertIn('href="../index.html" aria-current="true"', html)
 
 
-class Versions(unittest.TestCase):
-    def test_schema_1(self):
-        self.assertEqual(boreale.read_versions({"schema": 1, "projects": {"playguard": "1.4.0", "x": 2}, "new": 1}),
-                         {"playguard": "1.4.0"})
+class Releases(unittest.TestCase):
+    def test_latest_published(self):
+        doc = [{"tag_name": "spec-v0.11", "prerelease": True}, {"tag_name": "v9", "draft": True},
+               {"tag_name": "v1.4.0"}, {"tag_name": "v1.3.0"}]
+        self.assertEqual(boreale.read_releases(doc), "1.4.0")
 
-    def test_other_shapes(self):
-        for document in (None, [], {"playguard": "1.4.0"}, {"schema": 2, "projects": {"playguard": "9.0.0"}},
-                         {"schema": "1", "projects": {}}, {"schema": 1, "projects": []}):
-            self.assertEqual(boreale.read_versions(document), {}, document)
+    def test_none_published(self):
+        for doc in ([], [{"tag_name": "v1", "prerelease": True}], None, {"tag_name": "v1"}, [None, {"tag_name": ""}]):
+            self.assertIsNone(boreale.read_releases(doc), doc)
 
     def test_offline(self):
         with mock.patch.dict(os.environ, {"SITE_OFFLINE": "1"}):
-            self.assertEqual(boreale.latest_versions(), {})
+            got = boreale.latest_versions()
+        self.assertEqual(dict(got), {})
+        self.assertIn("playshelf", got.unknown)
+
+    def test_read(self):
+        def fake(repo, timeout):
+            if repo.endswith("PlayGuard"):
+                return "1.3.0"
+            if repo.endswith("lantern-sdk"):
+                raise OSError("down")
+        with mock.patch.dict(os.environ, {"SITE_OFFLINE": "0"}), mock.patch.object(boreale, "fetch_releases", fake):
+            got = boreale.latest_versions()
+        self.assertEqual(got["playguard"], "1.3.0")
+        self.assertNotIn("playshelf", got)
+        self.assertNotIn("playshelf", got.unknown)
+        self.assertEqual(got.unknown, {"sdk"})
+
+    def switcher(self, latest):
+        return boreale.Site("atlas").switcher("en-US", boreale.common_catalogs()["en-US"], "../", latest)
+
+    def test_soon_deduced(self):
+        html = self.switcher(boreale.Releases({"playguard": "1.3.0", "playshelf": "0.9.0"}))
+        shelf = html[html.index('shelf.boreale.dev'):]
+        self.assertNotIn("Coming soon", shelf[:shelf.index("</li>")])
+        sdk = html[html.index('sdk.lantern'):]
+        self.assertIn("Coming soon", sdk[:sdk.index("</li>")])
+
+    def test_chosen_status(self):
+        html = self.switcher(boreale.Releases({"playguard": "1.3.0"}))
+        self.assertIn("Early preview", html)
+        self.assertIn("Draft", html)
+
+    def test_unknown_keeps_last_known(self):
+        html = self.switcher(boreale.Releases({}, unknown=("playguard", "playshelf", "sdk", "bridge", "aurore", "ha")))
+        self.assertEqual(html.count("Coming soon"), 3)
+        self.assertNotIn("sites-version", html)
+
+    def test_plain_dict_is_unread(self):
+        self.assertEqual(self.switcher({"playguard": "1.4.0"}).count("Coming soon"), 3)
 
 
 class Text(unittest.TestCase):
