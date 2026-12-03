@@ -465,13 +465,13 @@ class Site:
                 status = s["status"]
                 if s["repo"] and unknown is not None and key not in unknown and status in (None, "soon"):
                     status = None if key in latest else "soon"
-                soon = f'<em class="soon">{catalog[f"sites_{status}"]}</em>' if status else ""
+                badge = f'<em class="status {status}">{catalog[f"sites_{status}"]}</em>' if status else ""
                 version = f' <span class="sites-version">{html.escape(latest[key])}</span>' if key in latest else ""
                 current = ' aria-current="true"' if here else ""
                 items.append(f'<li><a href="{href}"{current}>'
                              f'<img src="{root}assets/marks/{key}.svg" alt="" width="36" height="36">'
                              f'<span><strong>{s["name"]}{version}</strong><small>{catalog[f"sites_{key}"]}</small></span>'
-                             f'{soon}</a></li>')
+                             f'{badge}</a></li>')
             heading = f'<p class="sites-title">{catalog[title]}</p>' if title else ""
             groups.append(f'        {heading}<ul>\n          ' + "\n          ".join(items) + '\n        </ul>')
         return (f'<div class="switcher">\n'
