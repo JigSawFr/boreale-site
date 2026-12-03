@@ -125,6 +125,16 @@ rule; the simulators, built apart, are left out) and the links out of those page
 `--only KEY` and `--skip KEY` narrow it. This repository's own workflow `watch.yml` runs it every day
 (`on: schedule`, `workflow_dispatch`); a failed run is the report. Standard library only.
 
+### Lighthouse
+
+`tools/check_lighthouse.py` runs Lighthouse (performance, accessibility, best practices, SEO) on the home page of each site of
+`sites.json`, as a phone and as a desktop, and writes a Markdown report (`--report`) and the scores (`--json`). A score under
+its threshold (`THRESHOLDS` in the script, a little under today's scores; `--threshold phone.performance=60` changes one) or a
+page that could not be measured is a problem; a score under its threshold is measured once more and the better run is kept,
+since performance is noisy. The workflow `lighthouse.yml` runs it every Monday (`on: schedule`, `workflow_dispatch`, with an
+`only` input): the report is the run's summary and the artifact `lighthouse`, and a failed run is the alert. Node and a Chrome
+are needed (the runner has both); Lighthouse is pinned in the script (`LIGHTHOUSE`).
+
 ### llms.txt
 
 `site.llms(title, summary, descriptions, links=())` writes the site's

@@ -1,0 +1,47 @@
+name: lighthouse
+
+# Lighthouse on the sites of sites.json as they are served (tools/check_lighthouse.py): performance, accessibility, best
+# practices and SEO of each home page, as a phone and as a desktop. It reaches the network and drives a browser, so it runs
+# once a week, not on a pull request. The report is the run's summary (and the artifact `lighthouse`); a score under its
+# threshold fails the run, and GitHub says so to the repository's owner. A site added to sites.json is measured from the
+# next run.
+on:
+  schedule: [{ cron: "23 6 * * 1" }]
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "A site's key: only that one is measured (all when empty)."
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Lighthouse
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          args=()
+          [ -z "$ONLY" ] || args+=(--only "$ONLY")
+          mkdir -p "$RUNNER_TEMP/lighthouse"
+          status=0
+          python3 tools/check_lighthouse.py --report "$RUNNER_TEMP/lighthouse/report.md" --json "$RUNNER_TEMP/lighthouse/scores.json" "${args[@]}" || status=$?
+          [ ! -f "$RUNNER_TEMP/lighthouse/report.md" ] || cat "$RUNNER_TEMP/lighthouse/report.md" >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: lighthouse
+          path: ${{ runner.temp }}/lighthouse/
+          if-no-files-found: ignore
+          retention-days: 90
