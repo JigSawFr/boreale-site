@@ -114,6 +114,11 @@ class Footer(unittest.TestCase):
         self.assertIn('href="https://new.boreale.dev/?utm_source=atlas&amp;utm_medium=footer"',
                       site.footer("en-US", boreale.common_catalogs()["en-US"], ""))
 
+    def test_an_entry_without_href_is_text(self):
+        out = self.footer(columns=[("Docs", [("Report a problem · soon", None), ("Repo", "docs/")])])
+        self.assertIn("<li><span>Report a problem · soon</span></li>", out)
+        self.assertIn('<li><a href="docs/">Repo</a></li>', out)
+
     def test_columns_about_fine_support(self):
         out = self.footer(columns=[("Docs", [("Start", "docs/"), ("Repo", "https://github.com/JigSawFr/PlayGuard")])],
                           about=["Free software."], fine="Fine print.")
