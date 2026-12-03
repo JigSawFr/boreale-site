@@ -2,6 +2,8 @@
   "language": "语言",
   "sites_label": "Boréale 的项目",
   "sites_soon": "即将推出",
+  "sites_draft": "草案",
+  "sites_preview": "抢先预览",
   "sites_homebrew": "Switch 自制软件",
   "sites_integrations": "集成",
   "sites_libraries": "库",

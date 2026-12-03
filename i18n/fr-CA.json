@@ -2,6 +2,8 @@
   "language": "Langue",
   "sites_label": "Les projets Boréale",
   "sites_soon": "Bientôt",
+  "sites_draft": "Brouillon",
+  "sites_preview": "Aperçu anticipé",
   "sites_homebrew": "Homebrew Switch",
   "sites_integrations": "Intégrations",
   "sites_libraries": "Bibliothèques",

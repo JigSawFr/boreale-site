@@ -98,7 +98,21 @@ class Sites(unittest.TestCase):
         groups = self.read(json.dumps({"schema": 1, "later": True, "groups": [{"title": None, "colour": "x", "sites": [
             {"key": "boreale", "name": "Boréale", "url": "https://boreale.dev/", "utm": "boreale", "new": 1}]}]}))
         self.assertEqual(groups, [(None, [{"key": "boreale", "name": "Boréale", "url": "https://boreale.dev/",
-                                           "utm": "boreale", "soon": False}])])
+                                           "utm": "boreale", "status": None}])])
+
+    def test_status(self):
+        sites = [{"key": k, "name": k, "url": f"https://{k}.example.org/", "utm": k, **extra}
+                 for k, extra in (("a", {"status": "soon"}), ("b", {"status": "draft"}), ("c", {"status": "preview"}),
+                                  ("d", {"status": "beta"}), ("e", {}))]
+        groups = self.read(json.dumps({"schema": 1, "groups": [{"title": None, "sites": sites}]}))
+        self.assertEqual([s["status"] for s in groups[0][1]], ["soon", "draft", "preview", None, None])
+
+    def test_switcher_badges(self):
+        catalog = boreale.common_catalogs()["en-US"]
+        html = boreale.Site("boreale").switcher("en-US", catalog, "../")
+        self.assertIn('<em class="status soon">Coming soon</em>', html)
+        self.assertIn('<em class="status draft">Draft</em>', html)
+        self.assertIn('<em class="status preview">Early preview</em>', html)
 
     def test_switcher(self):
         catalog = boreale.common_catalogs()["fr"]

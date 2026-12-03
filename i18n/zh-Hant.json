@@ -2,6 +2,8 @@
   "language": "語言",
   "sites_label": "Boréale 的專案",
   "sites_soon": "即將推出",
+  "sites_draft": "草案",
+  "sites_preview": "搶先預覽",
   "sites_homebrew": "Switch 自製軟體",
   "sites_integrations": "整合",
   "sites_libraries": "函式庫",

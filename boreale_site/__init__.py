@@ -193,10 +193,17 @@ def check_catalogs(own: Path, optional: dict = None) -> list:
 
 # ---- Boréale's sites (sites.json).
 
+# The badges of the menu of Boréale's sites, by sites.json's `status`: what has
+# no release yet is coming soon; a draft or an early preview is out, not final.
+STATUSES = ("soon", "draft", "preview")
+
+
 def read_sites(path: Path = LIBRARY / "sites.json") -> list:
-    """sites.json's groups: [(title key or None, [{key, name, url, utm, soon}])].
-    A file of another schema (or none) reads as no group; unknown fields are
-    left aside."""
+    """sites.json's groups: [(title key or None, [{key, name, url, utm, status}])].
+    `status` is "soon" (no release yet), "draft" or "preview" (released, not
+    final yet), or None; one this library does not know reads as None. A file
+    of another schema (or none) reads as no group; unknown fields are left
+    aside."""
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -205,7 +212,8 @@ def read_sites(path: Path = LIBRARY / "sites.json") -> list:
         return []
     groups = []
     for group in data.get("groups", []):
-        sites = [{"key": s["key"], "name": s["name"], "url": s["url"], "utm": s["utm"], "soon": bool(s.get("soon"))}
+        sites = [{"key": s["key"], "name": s["name"], "url": s["url"], "utm": s["utm"],
+                  "status": s.get("status") if s.get("status") in STATUSES else None}
                  for s in group.get("sites", [])]
         groups.append((group.get("title"), sites))
     return groups
@@ -410,13 +418,14 @@ class Site:
                 key = s["key"]
                 here = key == self.key
                 href = home if here else s["url"] + folder(language)
-                soon = f'<em class="soon">{catalog["sites_soon"]}</em>' if s["soon"] else ""
+                status = s["status"]
+                badge = f'<em class="status {status}">{catalog[f"sites_{status}"]}</em>' if status else ""
                 version = f' <span class="sites-version">{html.escape(latest[key])}</span>' if key in latest else ""
                 current = ' aria-current="true"' if here else ""
                 items.append(f'<li><a href="{href}"{current}>'
                              f'<img src="{root}assets/marks/{key}.svg" alt="" width="36" height="36">'
                              f'<span><strong>{s["name"]}{version}</strong><small>{catalog[f"sites_{key}"]}</small></span>'
-                             f'{soon}</a></li>')
+                             f'{badge}</a></li>')
             heading = f'<p class="sites-title">{catalog[title]}</p>' if title else ""
             groups.append(f'        {heading}<ul>\n          ' + "\n          ".join(items) + '\n        </ul>')
         return (f'<div class="switcher">\n'

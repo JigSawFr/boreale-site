@@ -109,7 +109,7 @@ class Footer(unittest.TestCase):
 
     def test_a_site_added_appears(self):
         extra = boreale.read_sites() + [("sites_open", [{"key": "newcomer", "name": "Newcomer", "url": "https://new.boreale.dev/",
-                                                         "utm": "new", "soon": False}])]
+                                                         "utm": "new", "status": None}])]
         site = boreale.Site("atlas", sites=extra)
         self.assertIn('href="https://new.boreale.dev/?utm_source=atlas&amp;utm_medium=footer"',
                       site.footer("en-US", boreale.common_catalogs()["en-US"], ""))
