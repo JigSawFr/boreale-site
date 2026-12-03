@@ -159,8 +159,9 @@ class Releases(unittest.TestCase):
 
     def test_chosen_status(self):
         html = self.switcher(boreale.Releases({"playguard": "1.3.0"}))
-        self.assertIn("Early preview", html)
-        self.assertIn("Draft", html)
+        self.assertIn('<em class="status preview">Early preview</em>', html)
+        self.assertIn('<em class="status draft">Draft</em>', html)
+        self.assertIn('<em class="status soon">Coming soon</em>', html)
 
     def test_unknown_keeps_last_known(self):
         html = self.switcher(boreale.Releases({}, unknown=("playguard", "playshelf", "sdk", "bridge", "aurore", "ha")))
