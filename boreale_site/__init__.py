@@ -524,7 +524,8 @@ class Site:
 
         columns  [(heading, [(text, href) or (text, href, {attributes})])]: the
                  site's own columns, texts ready for the page (catalog texts,
-                 "GitHub"); the attributes (lang, hreflang, rel, class) go
+                 "GitHub"); an href of None writes the text without a link (a
+                 page that does not exist yet, "soon"); the attributes (lang, hreflang, rel, class) go
                  through the rules for links out like the rest.
         about    lines under the name (the licence), each a paragraph.
         fine     the fine print under the columns.
@@ -544,7 +545,7 @@ class Site:
             lines.append("<p>" + self.anchor(f"https://boreale.dev/{folder_}", catalog["chrome_part_of"], "footer", "boreale") + "</p>")
 
         def column(heading, entries):
-            li = "".join(f"<li>{self.anchor(href, text, 'footer', attrs=(more or [None])[0])}</li>"
+            li = "".join(f"<li>{self.anchor(href, text, 'footer', attrs=(more or [None])[0]) if href else f'<span>{text}</span>'}</li>"
                          for text, href, *more in entries)
             return f"<div>\n          <h2>{heading}</h2>\n          <ul>{li}</ul>\n        </div>"
 
