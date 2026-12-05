@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.3.0](https://github.com/JigSawFr/boreale-site/compare/v1.2.0...v1.3.0) (2026-12-03)
+
+
+### Features
+
+* **footer:** write a column entry without a link when its href is None ([#30](https://github.com/JigSawFr/boreale-site/issues/30)) ([f4a7584](https://github.com/JigSawFr/boreale-site/commit/f4a7584bb03ae03d1e591be7b68d31580d17a556))
+* **menu:** deduce coming soon and versions from GitHub releases ([#32](https://github.com/JigSawFr/boreale-site/issues/32)) ([7f6797b](https://github.com/JigSawFr/boreale-site/commit/7f6797bb9e795a3b3b5471288f717acf9e57bb4e))
+* **menu:** give draft and early preview badges their own colours ([#35](https://github.com/JigSawFr/boreale-site/issues/35)) ([25ec5cd](https://github.com/JigSawFr/boreale-site/commit/25ec5cd83dec6c91ff10a4a4b9ce0941d1128da4))
+* **shots:** take the sites' screenshots from the web simulators ([#29](https://github.com/JigSawFr/boreale-site/issues/29)) ([cb6cec7](https://github.com/JigSawFr/boreale-site/commit/cb6cec7164f583c1883e405cadf179288b04c0ef))
+* **watch:** check the sites' certificate, policy and links every day ([#26](https://github.com/JigSawFr/boreale-site/issues/26)) ([7b94464](https://github.com/JigSawFr/boreale-site/commit/7b944642e1205b1c9c99b45e71e729f006660297))
+* **watch:** weekly Lighthouse of the sites ([#34](https://github.com/JigSawFr/boreale-site/issues/34)) ([5555048](https://github.com/JigSawFr/boreale-site/commit/55550485e714735efe64e3609f30b86c81ade728))
+
+
+### Bug Fixes
+
+* **menu:** mark Lantern SDK and Lantern Bridge as coming soon ([#31](https://github.com/JigSawFr/boreale-site/issues/31)) ([294aa5a](https://github.com/JigSawFr/boreale-site/commit/294aa5a0121aab3ac041cc20fd7e12574060fd7d))
+* **watch:** ask again the links that answered a 5xx before calling them broken ([#28](https://github.com/JigSawFr/boreale-site/issues/28)) ([5849058](https://github.com/JigSawFr/boreale-site/commit/584905810a73eeb4f478f1af858c39d19c7ccc6e))
+
 ## [1.2.0](https://github.com/JigSawFr/boreale-site/compare/v1.1.0...v1.2.0) (2026-11-30)
 
 
